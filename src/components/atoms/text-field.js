@@ -7,14 +7,22 @@ BP.module(
   const { IconButton } = __dep1;
   const styles = css`
     ${themeTokens}
+    * {
+      box-sizing: border-box;
+    }
     :host {
       display: block;
       width: 100%;
+      max-width: 100%;
+      min-width: 0;
+      box-sizing: border-box;
     }
     .field {
       display: flex;
       flex-direction: column;
       gap: var(--dimui-space-1);
+      max-width: 100%;
+      min-width: 0;
     }
     label {
       font-size: 0.8rem;
@@ -24,6 +32,8 @@ BP.module(
       display: flex;
       align-items: center;
       gap: var(--dimui-space-1);
+      width: 100%;
+      max-width: 100%;
       min-width: 0;
       min-height: 36px;
       padding: 0 var(--dimui-space-1) 0 0.75rem;
