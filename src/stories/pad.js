@@ -35,7 +35,9 @@ BP.module(
     tag: "dimui-story-pad",
     component: (props, { html: tpl, useStyle: style }) => {
       style(styles);
-      const layout = props.layout || "stack";
+      const rawLayout = props.layout || "stack";
+      // "column" is an alias of "stack" used by several messaging stories.
+      const layout = rawLayout === "column" ? "stack" : rawLayout;
       const content = props.content || null;
       return tpl`<div class="${layout}">${content}</div>`;
     },

@@ -430,8 +430,22 @@ BP.module(
         window.addEventListener("pointerup", onUp);
       };
 
+      const useInlineCanvas =
+        typeof location !== "undefined" && location.protocol === "file:";
       const basePreview = buildPreviewUrl(storyId);
       const previewSrc = `${basePreview}${basePreview.includes("?") ? "&" : "?"}_k=${iframeKey}`;
+      const openPreviewExternal = () => {
+        const absolute = new URL(buildPreviewUrl(storyId), window.location.href)
+          .href;
+        window.open(absolute, "_blank");
+      };
+      // file:// cannot load preview.html in an iframe (opaque origins). Render
+      // the story in-process; theme already applies via applyDocumentTheme.
+      // iframeKey still forces a remount/re-render on canvas reload.
+      const inlineContent =
+        useInlineCanvas && story && typeof story.render === "function"
+          ? story.render()
+          : null;
 
       const sidebarProps = {
         nodes: tree,
@@ -454,17 +468,19 @@ BP.module(
       const previewProps = {
         title: story?.title || "Canvas",
         src: previewSrc,
+        inline: useInlineCanvas,
+        content: inlineContent,
         zoom,
         viewport,
         showGrid,
         showOutline,
-        iframeRef,
+        iframeRef: useInlineCanvas ? null : iframeRef,
         onZoom: setZoom,
         onViewport: setViewport,
         onToggleGrid: () => setShowGrid((v) => !v),
         onToggleOutline: () => setShowOutline((v) => !v),
         onReload: () => setIframeKey((k) => k + 1),
-        onOpenExternal: () => window.open(buildPreviewUrl(storyId), "_blank"),
+        onOpenExternal: openPreviewExternal,
         onFullscreen: () => setFullscreen((v) => !v),
       };
 

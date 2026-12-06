@@ -1,5 +1,5 @@
 BP.module("dimui/lib/messaging/messages", [], function () {
-  const STATUSES = ["sent", "delivered", "read"];
+  const STATUSES = ["queued", "sent", "delivered", "read"];
   const KINDS = ["text", "file"];
   const DIRECTIONS = ["out", "in"];
 
@@ -78,6 +78,7 @@ BP.module("dimui/lib/messaging/messages", [], function () {
   }
 
   function tickMarks(status) {
+    if (status === "queued") return "";
     if (status === "read") return "✓✓";
     if (status === "delivered") return "✓✓";
     return "✓";

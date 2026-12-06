@@ -3,13 +3,15 @@ BP.module(
   [
     "dimui/lib/messaging/tokens",
     "dimui/components/atoms/avatar",
+    "dimui/components/atoms/button",
     "dimui/components/atoms/empty-state",
     "dimui/components/atoms/icon-button",
   ],
-  function (tokens, avatar, empty, iconButton) {
+  function (tokens, avatar, button, empty, iconButton) {
     const { define, css } = Dim;
     const { messagingTokens } = tokens;
     const { Avatar } = avatar;
+    const { Button } = button;
     const { EmptyState } = empty;
     const { IconButton } = iconButton;
 
@@ -95,6 +97,14 @@ BP.module(
       .info-value {
         font-size: 0.9375rem;
       }
+
+      .actions {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 0.75rem;
+        justify-content: center;
+        padding-top: 1rem;
+      }
     `;
 
     function initialsFrom(name) {
@@ -113,13 +123,15 @@ BP.module(
       tag: "dimui-messaging-contact",
       component: (props, { html: tpl, useStyle: style, useScope: scope }) => {
         style(styles);
-        scope({ Avatar, EmptyState, IconButton });
+        scope({ Avatar, Button, EmptyState, IconButton });
 
         const theme = props.theme === "light" ? "light" : "dark";
         const contact = props.contact || null;
         const online = Boolean(props.online);
         const onBack =
           typeof props.onBack === "function" ? props.onBack : () => {};
+        const onMessage =
+          typeof props.onMessage === "function" ? props.onMessage : null;
 
         if (!contact || (!contact.displayName && !contact.handle)) {
           return tpl`
@@ -127,6 +139,33 @@ BP.module(
               <div class="toolbar">
                 <dimui-icon-button
                   .props="${{
+                    name: "arrowLeft",
+                    label: "Back",
+                    onClick: onBack,
+                  }}"
+                />
+                <div class="toolbar-title">Contact</div>
+              </div>
+              <div class="body">
+                <dimui-empty-state
+                  .props="${{
+                    title: "No contact",
+                    hint: "Connect with a peer to see their details.",
+                  }}"
+                />
+              </div>
+            </div>
+          `;
+        }
+
+        const name = String(contact.displayName || "Peer");
+        const handle = String(contact.handle || "").replace(/^@/, "");
+
+        return tpl`
+          <div class="page frame" data-theme="${theme}">
+            <div class="toolbar">
+              <dimui-icon-button
+                .props="${{
                   name: "arrowLeft",
                   label: "Back",
                   onClick: onBack,
@@ -134,33 +173,6 @@ BP.module(
               />
               <div class="toolbar-title">Contact</div>
             </div>
-            <div class="body">
-              <dimui-empty-state
-                .props="${{
-                  title: "No contact",
-                  hint: "Connect with a peer to see their details.",
-                }}"
-              />
-            </div>
-          </div>
-        `;
-      }
-
-      const name = String(contact.displayName || "Peer");
-      const handle = String(contact.handle || "").replace(/^@/, "");
-
-      return tpl`
-        <div class="page frame" data-theme="${theme}">
-          <div class="toolbar">
-            <dimui-icon-button
-              .props="${{
-                name: "arrowLeft",
-                label: "Back",
-                onClick: onBack,
-              }}"
-            />
-            <div class="toolbar-title">Contact</div>
-          </div>
             <div class="body">
               <div class="hero">
                 <div class="avatar-wrap">
@@ -191,6 +203,20 @@ BP.module(
                   <div class="info-value">${name}</div>
                 </div>
               </div>
+              ${
+                onMessage
+                  ? tpl`
+                      <div class="actions">
+                        <dimui-button
+                          .props="${{
+                            label: "Message",
+                            onClick: () => onMessage(contact),
+                          }}"
+                        />
+                      </div>
+                    `
+                  : null
+              }
             </div>
           </div>
         `;

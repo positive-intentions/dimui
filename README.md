@@ -105,7 +105,17 @@ Helpers: `dimui/lib/notes/{mockData,sharedKeys,note-filters,vault,tokens}`
 | `…/messaging/molecules/composer` | `dimui-composer` |
 | `…/messaging/molecules/chat-header` | `dimui-chat-header` |
 | `…/messaging/molecules/incoming-call-banner` | `dimui-incoming-call-banner` |
+| `…/messaging/molecules/chat-list-item` | `dimui-chat-list-item` |
+| `…/messaging/molecules/contact-list-item` | `dimui-contact-list-item` |
+| `…/messaging/molecules/call-list-item` | `dimui-call-list-item` |
 | `…/messaging/organisms/chat-thread` | `dimui-chat-thread` |
+| `…/messaging/organisms/chat-list` | `dimui-chat-list` |
+| `…/messaging/organisms/contact-list` | `dimui-contact-list` |
+| `…/messaging/organisms/call-list` | `dimui-call-list` |
+| `…/messaging/organisms/call-details` | `dimui-call-details` |
+| `…/messaging/organisms/profile` | `dimui-profile` |
+| `…/messaging/organisms/contact-details` | `dimui-messaging-contact` |
+| `…/messaging/templates/list-split` | `dimui-list-split` |
 
 Helpers: `dimui/lib/messaging/{messages,tokens}`
 

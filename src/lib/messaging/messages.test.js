@@ -11,12 +11,21 @@
     expect(text.kind).toBe("text");
     expect(text.body).toBe("hello");
     expect(text.status).toBe("sent");
+    expect(m.tickMarks("queued")).toBe("");
     expect(m.tickMarks("sent")).toBe("✓");
     expect(m.tickMarks("delivered")).toBe("✓✓");
     expect(m.tickMarks("read")).toBe("✓✓");
+    expect(m.advanceStatus("queued")).toBe("sent");
     expect(m.advanceStatus("sent")).toBe("delivered");
     expect(m.advanceStatus("read")).toBe("read");
     expect(m.advanceStatus("nope")).toBe("nope");
+    var queued = m.normalizeMessage({
+      direction: "out",
+      kind: "text",
+      body: "later",
+      status: "queued",
+    });
+    expect(queued.status).toBe("queued");
 
     var inbound = m.createTextMessage("hi", "in");
     expect(inbound.status).toBe("delivered");

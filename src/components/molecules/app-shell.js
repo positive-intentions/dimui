@@ -72,8 +72,15 @@ BP.module(
       min-height: 0;
     }
     .main.hide-chrome .app-header,
-    .main.hide-chrome .bottom-nav {
+    .main.hide-chrome .bottom-nav,
+    .main.hide-header .app-header,
+    .main.hide-bottom-nav .bottom-nav {
       display: none;
+    }
+    .bottom-nav .tab-badge {
+      position: absolute;
+      top: 4px;
+      right: calc(50% - 18px);
     }
     .app-header {
       display: flex;
@@ -144,14 +151,39 @@ BP.module(
       const activeTab = props.activeTab ?? 0;
       const title = props.title || "";
       const hideChrome = Boolean(props.hideChrome);
+      const hideHeader =
+        hideChrome || Boolean(props.hideHeader);
+      const hideBottomNav =
+        hideChrome || Boolean(props.hideBottomNav);
       const logo = props.logo || "✦";
       const headerEnd = props.headerEnd || null;
-      const content = props.content || null;
+      const content = props.content;
       const cartBadge = props.cartBadge;
       const onTabChange =
         typeof props.onTabChange === "function" ? props.onTabChange : () => {};
 
-      const mainClass = hideChrome ? "main hide-chrome" : "main";
+      const mainClasses = ["main"];
+      if (hideChrome) mainClasses.push("hide-chrome");
+      if (hideHeader) mainClasses.push("hide-header");
+      if (hideBottomNav) mainClasses.push("hide-bottom-nav");
+      const mainClass = mainClasses.join(" ");
+
+      function tabBadge(tab) {
+        const badge =
+          tab && tab.badge != null
+            ? tab.badge
+            : tab && tab.id === 1 && cartBadge != null
+              ? cartBadge
+              : null;
+        if (badge == null || badge === "" || badge === 0) return null;
+        return tpl`<span class="tab-badge"><dimui-badge .props="${{ label: String(badge) }}" /></span>`;
+      }
+
+      // Prefer light-DOM slot so nested custom elements stay in the parent's
+      // template (TemplateResults inside .props do not reliably upgrade under
+      // DimTest.mount). props.content still works for stories/demos.
+      const body =
+        content != null ? content : tpl`<slot name="content"></slot>`;
 
       return tpl`
         <div class="app">
@@ -167,9 +199,7 @@ BP.module(
                   @click="${() => onTabChange(tab.id)}"
                 >
                   ${tab.icon}
-                  ${tab.id === 1 && cartBadge
-                    ? tpl`<span class="tab-badge"><dimui-badge .props="${{ label: String(cartBadge) }}" /></span>`
-                    : null}
+                  ${tabBadge(tab)}
                 </button>
               `,
             )}
@@ -179,7 +209,7 @@ BP.module(
               <h1>${title}</h1>
               <div>${headerEnd}</div>
             </header>
-            <div class="content">${content}</div>
+            <div class="content">${body}</div>
             <nav class="bottom-nav" aria-label="Primary mobile">
               <div class="tabs">
                 ${tabs.map(
@@ -191,6 +221,7 @@ BP.module(
                     >
                       <span>${tab.icon}</span>
                       <span>${tab.label}</span>
+                      ${tabBadge(tab)}
                     </button>
                   `,
                 )}

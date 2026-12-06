@@ -33,7 +33,8 @@
       contact: null,
       onBack: function () {},
     });
-    expect(el.shadowRoot.querySelector("dimui-empty-state")).toBeTruthy();
-    expect(shadowText(el)).toContain("No contact");
+    var empty = el.shadowRoot.querySelector("dimui-empty-state");
+    expect(empty).toBeTruthy();
+    expect(shadowText(empty)).toContain("No contact");
   });
 })();

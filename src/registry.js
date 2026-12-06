@@ -1,32 +1,75 @@
 BP.module(
   "dimui/registry",
-  ["dimui/stories/welcome","dimui/stories/atoms/button","dimui/stories/atoms/text-field","dimui/stories/atoms/text-area","dimui/stories/atoms/avatar","dimui/stories/atoms/chip","dimui/stories/atoms/fab","dimui/stories/atoms/empty-state","dimui/stories/atoms/qty-stepper","dimui/stories/atoms/qr-code","dimui/stories/molecules/unlock-screen","dimui/stories/molecules/confirm-dialog","dimui/stories/molecules/overflow-menu","dimui/stories/molecules/note-item","dimui/stories/molecules/note-list","dimui/stories/molecules/note-editor","dimui/stories/molecules/view-header","dimui/stories/molecules/app-shell","dimui/stories/molecules/product-card","dimui/stories/molecules/qr-scanner","dimui/stories/organisms/notes-shell","dimui/stories/notes","dimui/stories/messaging","dimui/stories/shopping","dimui/stories/benchmark"],
-  function (__dep0, __dep1, __dep2, __dep3, __dep4, __dep5, __dep6, __dep7, __dep8, __dep9, __dep10, __dep11, __dep12, __dep13, __dep14, __dep15, __dep16, __dep17, __dep18, __dep19, __dep20, __dep21, __dep22, __dep23, __dep24) {
-  const welcomeStory = __dep0;
-  const buttonStories = __dep1;
-  const textFieldStories = __dep2;
-  const textAreaStories = __dep3;
-  const avatarStories = __dep4;
-  const chipStories = __dep5;
-  const fabStories = __dep6;
-  const emptyStateStories = __dep7;
-  const qtyStepperStories = __dep8;
-  const qrCodeStories = __dep9;
-  const unlockStories = __dep10;
-  const confirmDialogStories = __dep11;
-  const overflowMenuStories = __dep12;
-  const noteItemStories = __dep13;
-  const noteListStories = __dep14;
-  const noteEditorStories = __dep15;
-  const viewHeaderStories = __dep16;
-  const appShellStories = __dep17;
-  const productCardStories = __dep18;
-  const qrScannerStories = __dep19;
-  const notesShellStories = __dep20;
-  const notesStory = __dep21;
-  const messagingStory = __dep22;
-  const shoppingStory = __dep23;
-  const benchmarkStory = __dep24;
+  [
+    "dimui/stories/welcome",
+    "dimui/stories/atoms/button",
+    "dimui/stories/atoms/text-field",
+    "dimui/stories/atoms/text-area",
+    "dimui/stories/atoms/avatar",
+    "dimui/stories/atoms/chip",
+    "dimui/stories/atoms/fab",
+    "dimui/stories/atoms/empty-state",
+    "dimui/stories/atoms/qty-stepper",
+    "dimui/stories/atoms/qr-code",
+    "dimui/stories/molecules/unlock-screen",
+    "dimui/stories/molecules/confirm-dialog",
+    "dimui/stories/molecules/overflow-menu",
+    "dimui/stories/molecules/note-item",
+    "dimui/stories/molecules/note-list",
+    "dimui/stories/molecules/note-editor",
+    "dimui/stories/molecules/view-header",
+    "dimui/stories/molecules/app-shell",
+    "dimui/stories/molecules/product-card",
+    "dimui/stories/molecules/qr-scanner",
+    "dimui/stories/organisms/notes-shell",
+    "dimui/stories/notes",
+    "dimui/stories/messaging",
+    "dimui/stories/messaging/chat-list-item",
+    "dimui/stories/messaging/chat-list",
+    "dimui/stories/messaging/contact-list-item",
+    "dimui/stories/messaging/contact-list",
+    "dimui/stories/messaging/call-list-item",
+    "dimui/stories/messaging/call-list",
+    "dimui/stories/messaging/call-details",
+    "dimui/stories/messaging/list-split",
+    "dimui/stories/shopping",
+    "dimui/stories/benchmark",
+  ],
+  function (
+    welcomeStory,
+    buttonStories,
+    textFieldStories,
+    textAreaStories,
+    avatarStories,
+    chipStories,
+    fabStories,
+    emptyStateStories,
+    qtyStepperStories,
+    qrCodeStories,
+    unlockStories,
+    confirmDialogStories,
+    overflowMenuStories,
+    noteItemStories,
+    noteListStories,
+    noteEditorStories,
+    viewHeaderStories,
+    appShellStories,
+    productCardStories,
+    qrScannerStories,
+    notesShellStories,
+    notesStory,
+    messagingStory,
+    chatListItemStories,
+    chatListStories,
+    contactListItemStories,
+    contactListStories,
+    callListItemStories,
+    callListStories,
+    callDetailsStories,
+    listSplitStories,
+    shoppingStory,
+    benchmarkStory,
+  ) {
   const modules = [
     welcomeStory,
     buttonStories,
@@ -51,6 +94,14 @@ BP.module(
     notesShellStories,
     notesStory,
     messagingStory,
+    chatListItemStories,
+    chatListStories,
+    contactListItemStories,
+    contactListStories,
+    callListItemStories,
+    callListStories,
+    callDetailsStories,
+    listSplitStories,
     shoppingStory,
     benchmarkStory,
   ];

@@ -89,6 +89,23 @@ BP.module(
       border: none;
       background: #fff;
     }
+    .inline-root {
+      display: block;
+      width: 100%;
+      height: 100%;
+      min-height: 100%;
+      overflow: auto;
+      background: var(--dimui-color-bg);
+      color: var(--dimui-color-text);
+    }
+    .inline-empty {
+      display: grid;
+      place-items: center;
+      min-height: 240px;
+      margin: 0;
+      font-size: 0.9rem;
+      color: var(--dimui-color-text-faint);
+    }
   `;
   const PreviewFrame = define({
     tag: "dimui-preview-frame",
@@ -98,6 +115,8 @@ BP.module(
 
       const title = props.title || "Canvas";
       const src = props.src || "preview.html";
+      const inline = Boolean(props.inline);
+      const content = props.content || null;
       const zoom = Number(props.zoom) || 100;
       const viewport = props.viewport || "reset";
       const showGrid = Boolean(props.showGrid);
@@ -130,6 +149,15 @@ BP.module(
       };
       const width = widthMap[viewport] || "100%";
       const scale = zoom / 100;
+      const canvas = inline
+        ? tpl`<div class="inline-root">${
+            content || tpl`<p class="inline-empty">No story selected.</p>`
+          }</div>`
+        : tpl`<iframe
+              title="Story preview"
+              src="${src}"
+              ref="${iframeRef}"
+            ></iframe>`;
 
       return tpl`
         <div class="bar">
@@ -230,11 +258,7 @@ BP.module(
             class="${showOutline ? "viewport outline" : "viewport"}"
             style="width:${width}; max-width:100%; height:100%; transform:scale(${scale});"
           >
-            <iframe
-              title="Story preview"
-              src="${src}"
-              ref="${iframeRef}"
-            ></iframe>
+            ${canvas}
           </div>
         </div>
       `;
