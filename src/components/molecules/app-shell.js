@@ -8,14 +8,18 @@ BP.module(
   const styles = css`
     ${themeTokens}
     :host {
-      display: block;
+      display: flex;
+      flex-direction: column;
       height: 100%;
       min-height: 0;
+      flex: 1;
     }
     .app {
       display: flex;
-      height: 100%;
+      flex: 1;
       min-height: 0;
+      width: 100%;
+      height: 100%;
       background: var(--dimui-color-bg);
       color: var(--dimui-color-text);
       overflow: hidden;
@@ -23,6 +27,7 @@ BP.module(
     }
     .sidebar {
       width: 72px;
+      align-self: stretch;
       background: var(--dimui-color-surface);
       border-right: 1px solid var(--dimui-color-border-subtle);
       display: flex;
@@ -66,6 +71,7 @@ BP.module(
     }
     .main {
       flex: 1;
+      align-self: stretch;
       display: flex;
       flex-direction: column;
       min-width: 0;
