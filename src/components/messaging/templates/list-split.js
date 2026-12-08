@@ -9,15 +9,20 @@ BP.module(
       ${messagingTokens}
 
       :host {
-        display: block;
+        display: flex;
+        flex-direction: column;
+        flex: 1;
         height: 100%;
         min-height: 0;
+        width: 100%;
       }
 
       .split {
         display: flex;
+        flex: 1;
         height: 100%;
         min-height: 0;
+        width: 100%;
         background: var(--dimui-color-bg);
         color: var(--dimui-color-text);
       }
@@ -47,11 +52,18 @@ BP.module(
         display: flex;
       }
 
-      @media (min-width: 769px) {
+      @media (min-width: 901px) {
+        .split {
+          align-items: stretch;
+        }
+
         .list {
           width: 38%;
           max-width: 420px;
           flex-shrink: 0;
+          align-self: stretch;
+          min-height: 100%;
+          height: 100%;
         }
 
         .split.on-detail .list {
@@ -64,6 +76,9 @@ BP.module(
 
         .detail {
           display: flex;
+          align-self: stretch;
+          min-height: 100%;
+          height: 100%;
         }
 
         .split:not(.on-detail) .detail {

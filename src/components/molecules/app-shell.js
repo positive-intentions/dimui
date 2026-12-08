@@ -13,9 +13,12 @@ BP.module(
       height: 100%;
       min-height: 0;
       flex: 1;
+      width: 100%;
     }
     .app {
       display: flex;
+      flex-direction: row;
+      align-items: stretch;
       flex: 1;
       min-height: 0;
       width: 100%;
@@ -28,6 +31,8 @@ BP.module(
     .sidebar {
       width: 72px;
       align-self: stretch;
+      height: auto;
+      min-height: 100%;
       background: var(--dimui-color-surface);
       border-right: 1px solid var(--dimui-color-border-subtle);
       display: flex;
@@ -134,6 +139,7 @@ BP.module(
     }
     .bottom-nav .tabs {
       display: flex;
+      width: 100%;
     }
     .bottom-nav button {
       flex: 1;
@@ -154,12 +160,35 @@ BP.module(
     .bottom-nav button.active {
       color: var(--dimui-color-primary);
     }
+    /* Mobile: hide left rail, pin tabs to the viewport bottom. */
     @media (max-width: 900px) {
       .sidebar {
         display: none;
       }
+      .app {
+        flex-direction: column;
+      }
+      .main {
+        width: 100%;
+        flex: 1;
+        min-height: 0;
+      }
+      .main:not(.hide-bottom-nav):not(.hide-chrome) {
+        padding-bottom: calc(52px + env(safe-area-inset-bottom, 0px));
+      }
       .bottom-nav {
         display: block;
+        position: fixed;
+        left: 0;
+        right: 0;
+        bottom: 0;
+        z-index: 40;
+        width: 100%;
+        box-sizing: border-box;
+      }
+      .main.hide-chrome .bottom-nav,
+      .main.hide-bottom-nav .bottom-nav {
+        display: none;
       }
     }
   `;

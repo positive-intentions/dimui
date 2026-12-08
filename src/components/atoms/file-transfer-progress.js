@@ -1,10 +1,15 @@
 BP.module(
   "dimui/components/atoms/file-transfer-progress",
-  ["dimui/theme", "dimui/components/atoms/button"],
-  function (theme, button) {
+  [
+    "dimui/theme",
+    "dimui/components/atoms/button",
+    "dimui/components/atoms/icon-button",
+  ],
+  function (theme, button, iconButton) {
     const { define, html, css, useStyle, useScope } = Dim;
     const { themeTokens } = theme;
     const { Button } = button;
+    const { IconButton } = iconButton;
 
     function formatBytes(n) {
       const num = Number(n) || 0;
@@ -57,6 +62,36 @@ BP.module(
       if (!remaining) return 0;
       if (speed < 1) return null;
       return Math.max(1, Math.ceil(remaining / speed));
+    }
+
+    function isImageMime(mime) {
+      const m = String(mime || "").toLowerCase();
+      return m.indexOf("image/") === 0;
+    }
+
+    // Camera rolls often omit File.type; fall back to common image extensions.
+    function isImageName(name) {
+      const n = String(name || "").toLowerCase();
+      const dot = n.lastIndexOf(".");
+      if (dot < 0) return false;
+      const ext = n.slice(dot + 1);
+      return (
+        ext === "png" ||
+        ext === "jpg" ||
+        ext === "jpeg" ||
+        ext === "gif" ||
+        ext === "webp" ||
+        ext === "svg" ||
+        ext === "avif" ||
+        ext === "bmp" ||
+        ext === "ico" ||
+        ext === "heic" ||
+        ext === "heif"
+      );
+    }
+
+    function isImageAttachment(mime, name) {
+      return isImageMime(mime) || isImageName(name);
     }
 
     const styles = css`
@@ -131,15 +166,94 @@ BP.module(
         flex-wrap: wrap;
         margin-top: 0.15rem;
       }
+      button.trigger {
+        appearance: none;
+        border: none;
+        background: transparent;
+        padding: 0;
+        margin: 0;
+        cursor: pointer;
+        display: block;
+        line-height: 0;
+        border-radius: var(--dimui-radius-md, 8px);
+        overflow: hidden;
+        align-self: flex-start;
+        max-width: 220px;
+      }
+      button.trigger:focus-visible {
+        outline: 2px solid var(--dimui-color-focus, #029cfd);
+        outline-offset: 2px;
+      }
+      .thumb {
+        display: block;
+        width: 100%;
+        max-width: 220px;
+        max-height: 180px;
+        object-fit: cover;
+        border-radius: var(--dimui-radius-md, 8px);
+      }
+      .fs {
+        position: fixed;
+        inset: 0;
+        z-index: 1300;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        background: rgba(0, 0, 0, 0.85);
+        padding: 1rem;
+        box-sizing: border-box;
+      }
+      .fs-close {
+        position: absolute;
+        top: 0.75rem;
+        right: 0.75rem;
+        z-index: 1;
+        border-radius: 999px;
+        background: rgba(0, 0, 0, 0.4);
+        color: #fff;
+      }
+      .fs-card {
+        appearance: none;
+        border: none;
+        cursor: pointer;
+        max-width: min(92vw, 920px);
+        max-height: min(90vh, 920px);
+        overflow: hidden;
+        border-radius: var(--dimui-radius-lg, 12px);
+        background: transparent;
+        padding: 0;
+        box-sizing: border-box;
+        line-height: 0;
+      }
+      .fs-img {
+        display: block;
+        max-width: min(92vw, 920px);
+        max-height: min(90vh, 920px);
+        width: auto;
+        height: auto;
+        object-fit: contain;
+        border-radius: var(--dimui-radius-lg, 12px);
+      }
     `;
 
     const FileTransferProgress = define({
       tag: "dimui-file-transfer-progress",
-      component: (props, { html: tpl, useStyle: style, useScope: scope }) => {
+      component: (
+        props,
+        {
+          html: tpl,
+          useStyle: style,
+          useScope: scope,
+          useState: state,
+          useEffect: effect,
+          useRef: ref,
+        },
+      ) => {
         style(styles);
-        scope({ Button });
+        scope({ Button, IconButton });
 
         const name = String(props.name || props.fileName || "file.bin");
+        const mime = String(props.mime || "");
         const phase = String(props.phase || "file");
         const bytesDone = Number(props.bytesDone) || 0;
         const bytesTotal =
@@ -170,6 +284,32 @@ BP.module(
           direction === "in" &&
           (Boolean(url) || Boolean(onDownload));
 
+        const [fullscreen, setFullscreen] = state(false);
+        const [imgBroken, setImgBroken] = state(false);
+        const dialogRef = ref();
+        const canPreview =
+          Boolean(url) && isImageAttachment(mime, name) && !imgBroken;
+
+        effect(() => {
+          if (!fullscreen) return undefined;
+          var node = dialogRef.current;
+          if (node && typeof node.focus === "function") {
+            try {
+              node.focus();
+            } catch (e) {}
+          }
+          var onKey = function (ev) {
+            if (ev.key === "Escape") {
+              ev.preventDefault();
+              setFullscreen(false);
+            }
+          };
+          document.addEventListener("keydown", onKey);
+          return function () {
+            document.removeEventListener("keydown", onKey);
+          };
+        }, [fullscreen]);
+
         const parts = [
           phase,
           formatBytes(bytesDone) + " / " + formatBytes(bytesTotal),
@@ -184,8 +324,40 @@ BP.module(
         }
         const statusLine = parts.join(" · ");
 
+        const closeFs = (ev) => {
+          if (ev && typeof ev.stopPropagation === "function") {
+            ev.stopPropagation();
+          }
+          setFullscreen(false);
+        };
+
+        const onImgError = () => {
+          setImgBroken(true);
+          setFullscreen(false);
+        };
+
         return tpl`
           <div class="wrap">
+            ${
+              canPreview
+                ? tpl`
+                    <button
+                      type="button"
+                      class="trigger"
+                      title="Tap to enlarge"
+                      aria-label="Tap to enlarge image"
+                      @click=${() => setFullscreen(true)}
+                    >
+                      <img
+                        class="thumb"
+                        src="${url}"
+                        alt="${name}"
+                        @error=${onImgError}
+                      />
+                    </button>
+                  `
+                : null
+            }
             <div class="name">${name}</div>
             <div class="meta">${statusLine}</div>
             ${
@@ -246,6 +418,46 @@ BP.module(
                   : null
               }
             </div>
+            ${
+              canPreview && fullscreen
+                ? tpl`
+                    <div
+                      class="fs"
+                      role="dialog"
+                      aria-modal="true"
+                      aria-label="Image fullscreen"
+                      tabindex="0"
+                      ref=${dialogRef}
+                      @click=${() => setFullscreen(false)}
+                    >
+                      <div class="fs-close" @click=${closeFs}>
+                        <dimui-icon-button
+                          .props="${{
+                            name: "close",
+                            label: "Close",
+                            title: "Close",
+                            onClick: closeFs,
+                          }}"
+                        />
+                      </div>
+                      <button
+                        type="button"
+                        class="fs-card"
+                        title="Tap to close"
+                        aria-label="Tap to close image"
+                        @click=${closeFs}
+                      >
+                        <img
+                          class="fs-img"
+                          src="${url}"
+                          alt="${name}"
+                          @error=${onImgError}
+                        />
+                      </button>
+                    </div>
+                  `
+                : null
+            }
           </div>
         `;
       },
@@ -258,6 +470,9 @@ BP.module(
       formatEta,
       transferPercent,
       estimateEtaSecs,
+      isImageMime,
+      isImageName,
+      isImageAttachment,
     };
   },
 );

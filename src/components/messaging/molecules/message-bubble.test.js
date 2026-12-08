@@ -41,12 +41,13 @@
         cancelled = true;
       },
     });
-    expect(shadowText(fileEl)).toContain("a.bin");
-    expect(shadowText(fileEl)).toContain("40%");
     var progress = fileEl.shadowRoot.querySelector(
       "dimui-file-transfer-progress",
     );
     expect(Boolean(progress)).toBe(true);
+    if (progress.updateComplete) await progress.updateComplete;
+    expect(shadowText(progress)).toContain("a.bin");
+    expect(shadowText(progress)).toContain("40%");
     var btn = progress.shadowRoot.querySelector("dimui-button");
     btn.shadowRoot.querySelector("button").click();
     expect(cancelled).toBe(true);
@@ -77,6 +78,9 @@
     var doneProgress = doneEl.shadowRoot.querySelector(
       "dimui-file-transfer-progress",
     );
+    if (doneProgress && doneProgress.updateComplete) {
+      await doneProgress.updateComplete;
+    }
     var dl = doneProgress.shadowRoot.querySelector("dimui-button");
     dl.shadowRoot.querySelector("button").click();
     expect(downloaded).toBe(true);
