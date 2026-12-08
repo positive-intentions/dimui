@@ -50,6 +50,32 @@ BP.module(
       --dimui-bubble-in: var(--dimui-doc-bubble-in, #1e293b);
       --dimui-bubble-in-text: var(--dimui-doc-bubble-in-text, #e2e8f0);
       --dimui-color-ok: var(--dimui-doc-ok, #4ade80);
+
+      scrollbar-width: thin;
+      scrollbar-color: var(--dimui-color-text-faint) var(--dimui-color-surface);
+    }
+
+    :host::-webkit-scrollbar,
+    *::-webkit-scrollbar {
+      width: 10px;
+      height: 10px;
+    }
+    :host::-webkit-scrollbar-track,
+    *::-webkit-scrollbar-track {
+      background: var(--dimui-color-surface);
+    }
+    :host::-webkit-scrollbar-thumb,
+    *::-webkit-scrollbar-thumb {
+      background: var(--dimui-color-border);
+      border-radius: 999px;
+      border: 2px solid var(--dimui-color-surface);
+      background-clip: padding-box;
+    }
+    :host::-webkit-scrollbar-thumb:hover,
+    *::-webkit-scrollbar-thumb:hover {
+      background: var(--dimui-color-surface-hover);
+      border: 2px solid var(--dimui-color-surface);
+      background-clip: padding-box;
     }
   `;
   const STORAGE_KEYS = {
@@ -136,6 +162,50 @@ BP.module(
     "--dimui-doc-bubble-in-text": "#0f172a",
     "--dimui-doc-ok": "#16a34a",
   };
+  const DOC_SCROLLBAR_STYLE_ID = "dimui-doc-scrollbar";
+
+  function ensureDocumentScrollbarStyles() {
+    if (typeof document === "undefined") return;
+    let el = document.getElementById(DOC_SCROLLBAR_STYLE_ID);
+    if (el) return;
+    el = document.createElement("style");
+    el.id = DOC_SCROLLBAR_STYLE_ID;
+    el.textContent = `
+      html {
+        scrollbar-width: thin;
+        scrollbar-color: var(--dimui-doc-text-faint, #64748b)
+          var(--dimui-doc-surface, #1e293b);
+      }
+      html::-webkit-scrollbar,
+      body::-webkit-scrollbar,
+      *::-webkit-scrollbar {
+        width: 10px;
+        height: 10px;
+      }
+      html::-webkit-scrollbar-track,
+      body::-webkit-scrollbar-track,
+      *::-webkit-scrollbar-track {
+        background: var(--dimui-doc-surface, #1e293b);
+      }
+      html::-webkit-scrollbar-thumb,
+      body::-webkit-scrollbar-thumb,
+      *::-webkit-scrollbar-thumb {
+        background: var(--dimui-doc-border, #334155);
+        border-radius: 999px;
+        border: 2px solid var(--dimui-doc-surface, #1e293b);
+        background-clip: padding-box;
+      }
+      html::-webkit-scrollbar-thumb:hover,
+      body::-webkit-scrollbar-thumb:hover,
+      *::-webkit-scrollbar-thumb:hover {
+        background: var(--dimui-doc-surface-hover, #334155);
+        border: 2px solid var(--dimui-doc-surface, #1e293b);
+        background-clip: padding-box;
+      }
+    `;
+    document.head.appendChild(el);
+  }
+
   function applyDocumentTheme(theme) {
     const root = document.documentElement;
     const vars = theme === "light" ? LIGHT : DARK;
@@ -146,6 +216,7 @@ BP.module(
     }
     root.style.background = vars["--dimui-doc-bg"];
     root.style.color = vars["--dimui-doc-text"];
+    ensureDocumentScrollbarStyles();
   }
   function readStorage(key, fallback) {
     try {

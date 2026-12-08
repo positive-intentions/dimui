@@ -10,12 +10,12 @@ BP.module(
     :host {
       display: block;
       height: 100%;
-      min-height: 100vh;
+      min-height: 0;
     }
     .app {
       display: flex;
       height: 100%;
-      min-height: 100vh;
+      min-height: 0;
       background: var(--dimui-color-bg);
       color: var(--dimui-color-text);
       overflow: hidden;
@@ -102,6 +102,22 @@ BP.module(
       min-height: 0;
       position: relative;
       overflow: hidden;
+      display: flex;
+      flex-direction: column;
+    }
+    .content > * {
+      flex: 1;
+      min-height: 0;
+      min-width: 0;
+      height: 100%;
+    }
+    ::slotted([slot="content"]) {
+      flex: 1;
+      min-height: 0;
+      min-width: 0;
+      height: 100%;
+      display: flex;
+      flex-direction: column;
     }
     .bottom-nav {
       display: none;
@@ -132,7 +148,7 @@ BP.module(
     .bottom-nav button.active {
       color: var(--dimui-color-primary);
     }
-    @media (max-width: 768px) {
+    @media (max-width: 900px) {
       .sidebar {
         display: none;
       }

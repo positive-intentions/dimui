@@ -63,7 +63,8 @@ Apps may keep `--notes-*` / `--chat-*` as **aliases** onto `--dimui-color-*` /
 ### Atoms (`dimui-*`)
 
 `avatar`, `badge`, `button`, `chip`, `divider`, `empty-state`, `fab`, `icon`,
-`icon-button`, `overlay`, `qty-stepper`, `qr-code`, `text-area`, `text-field`
+`icon-button`, `overlay`, `qty-stepper`, `qr-code`, `text-area`, `text-field`,
+`file-transfer-progress`
 
 ### Generic molecules
 

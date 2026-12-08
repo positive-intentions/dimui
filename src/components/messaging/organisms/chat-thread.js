@@ -19,6 +19,8 @@ BP.module(
     const { IncomingCallBanner } = banner;
     const { EmptyState } = empty;
 
+    const STICK_PX = 80;
+
     const styles = css`
       ${messagingTokens}
 
@@ -56,11 +58,61 @@ BP.module(
         color: var(--dimui-color-text-muted);
         font-size: 0.75rem;
       }
+
+      .bottom-sentinel {
+        width: 100%;
+        height: 1px;
+        flex-shrink: 0;
+      }
     `;
+
+    function prefersReducedMotion() {
+      try {
+        return Boolean(
+          window.matchMedia &&
+            window.matchMedia("(prefers-reduced-motion: reduce)").matches,
+        );
+      } catch (e) {
+        return false;
+      }
+    }
+
+    function isNearBottom(el) {
+      if (!el) return true;
+      return el.scrollHeight - el.scrollTop - el.clientHeight < STICK_PX;
+    }
+
+    function lastMessage(list) {
+      if (!list || !list.length) return null;
+      return list[list.length - 1];
+    }
+
+    function messageFingerprint(list) {
+      const last = lastMessage(list);
+      if (!last) return "0";
+      return (
+        String(list.length) +
+        ":" +
+        String(last.id || "") +
+        ":" +
+        String((last.attachment && last.attachment.phase) || "") +
+        ":" +
+        String((last.attachment && last.attachment.bytesDone) || "")
+      );
+    }
 
     const ChatThread = define({
       tag: "dimui-chat-thread",
-      component: (props, { html: tpl, useStyle: style, useScope: scope }) => {
+      component: (
+        props,
+        {
+          html: tpl,
+          useStyle: style,
+          useScope: scope,
+          useRef: ref,
+          useEffect: effect,
+        },
+      ) => {
         style(styles);
         scope({
           ChatHeader,
@@ -72,6 +124,7 @@ BP.module(
 
         const theme = props.theme === "light" ? "light" : "dark";
         const peer = props.peer || {};
+        const peerKey = String(peer.id || peer.handle || peer.name || "");
         const connected = Boolean(props.connected);
         const online = Boolean(props.online);
         const typing = Boolean(props.typing);
@@ -95,9 +148,11 @@ BP.module(
         const onPeerClick =
           typeof props.onPeerClick === "function" ? props.onPeerClick : null;
         const onCancelFile =
-          typeof props.onCancelFile === "function"
-            ? props.onCancelFile
-            : () => {};
+          typeof props.onCancelFile === "function" ? props.onCancelFile : null;
+        const onDownloadFile =
+          typeof props.onDownloadFile === "function"
+            ? props.onDownloadFile
+            : null;
         const onAcceptIncoming =
           typeof props.onAcceptIncoming === "function"
             ? props.onAcceptIncoming
@@ -107,6 +162,49 @@ BP.module(
             ? props.onDeclineIncoming
             : () => {};
         const menuItems = Array.isArray(props.menuItems) ? props.menuItems : [];
+
+        const messagesRef = ref(null);
+        const stickRef = ref(true);
+        const peerSeenRef = ref("");
+        const fingerprint = messageFingerprint(list);
+
+        const onMessagesScroll = () => {
+          const el = messagesRef.current;
+          if (!el) return;
+          stickRef.current = isNearBottom(el);
+        };
+
+        effect(() => {
+          const el = messagesRef.current;
+          if (!el) return;
+
+          const threadChanged = peerSeenRef.current !== peerKey;
+          if (threadChanged) {
+            peerSeenRef.current = peerKey;
+            stickRef.current = true;
+          }
+
+          const last = lastMessage(list);
+          const outgoing = last && last.direction === "out";
+          const shouldScroll =
+            threadChanged || outgoing || stickRef.current === true;
+          if (!shouldScroll) return;
+
+          const smooth =
+            !threadChanged && !prefersReducedMotion() ? "smooth" : "auto";
+          const run = () => {
+            const box = messagesRef.current;
+            if (!box) return;
+            box.scrollTo({ top: box.scrollHeight, behavior: smooth });
+            stickRef.current = true;
+          };
+          // Wait a frame so new bubbles have laid out.
+          if (typeof requestAnimationFrame === "function") {
+            requestAnimationFrame(run);
+          } else {
+            setTimeout(run, 0);
+          }
+        }, [peerKey, fingerprint]);
 
         return tpl`
           <div class="thread frame" data-theme="${theme}">
@@ -131,7 +229,11 @@ BP.module(
                 onDecline: onDeclineIncoming,
               }}"
             />
-            <div class="messages">
+            <div
+              class="messages"
+              ref=${messagesRef}
+              @scroll="${onMessagesScroll}"
+            >
               ${
                 rows.length
                   ? rows.map((row) => {
@@ -143,6 +245,7 @@ BP.module(
                           .props="${{
                             message: row.message,
                             onCancelFile,
+                            onDownloadFile,
                           }}"
                         />
                       `;
@@ -156,6 +259,7 @@ BP.module(
                       />
                     `
               }
+              <div class="bottom-sentinel" aria-hidden="true"></div>
             </div>
             <dimui-composer
               .props="${{

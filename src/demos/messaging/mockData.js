@@ -284,8 +284,7 @@ BP.module(
 
   const buildThread = (conv) => {
     const prior = baseMessages(conv.name, conv.avatar).slice(0, -1);
-    return [
-      ...prior,
+    const tail = [
       {
         id: `m-last-${conv.id}`,
         message: conv.lastMessage,
@@ -295,6 +294,66 @@ BP.module(
         avatar: conv.avatar,
       },
     ];
+    // Seed a 1:1 thread (Alice) with live file-transfer UI states for the demo.
+    // Groups are filtered out of the messaging app chat list.
+    if (conv.id === "2" || conv.name === "Alice Johnson") {
+      tail.unshift(
+        {
+          id: `m-file-send-${conv.id}`,
+          kind: "file",
+          type: "sent",
+          timestamp: "9:08 AM",
+          username: "You",
+          avatar: MOCK_USER.avatar,
+          attachment: {
+            name: "specs.pdf",
+            mime: "application/pdf",
+            size: 4 * 1024 * 1024,
+            phase: "sending",
+            progress: 48,
+            bytesDone: Math.round(0.48 * 4 * 1024 * 1024),
+            speedBps: 640 * 1024,
+            etaSecs: 4,
+          },
+        },
+        {
+          id: `m-file-recv-${conv.id}`,
+          kind: "file",
+          type: "received",
+          timestamp: "9:09 AM",
+          username: conv.name,
+          avatar: conv.avatar,
+          attachment: {
+            name: "mockups.zip",
+            mime: "application/zip",
+            size: 18 * 1024 * 1024,
+            phase: "receiving",
+            progress: 72,
+            bytesDone: Math.round(0.72 * 18 * 1024 * 1024),
+            speedBps: 2.1 * 1024 * 1024,
+            etaSecs: 3,
+          },
+        },
+        {
+          id: `m-file-done-${conv.id}`,
+          kind: "file",
+          type: "received",
+          timestamp: "9:09 AM",
+          username: conv.name,
+          avatar: conv.avatar,
+          attachment: {
+            name: "logo.png",
+            mime: "image/png",
+            size: 256 * 1024,
+            phase: "complete",
+            progress: 100,
+            bytesDone: 256 * 1024,
+            url: "blob:demo-logo",
+          },
+        },
+      );
+    }
+    return [...prior, ...tail];
   };
 
   const buildLennyThread = (conv) => [

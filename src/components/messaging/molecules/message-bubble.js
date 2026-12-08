@@ -1,10 +1,15 @@
 BP.module(
   "dimui/components/messaging/molecules/message-bubble",
-  ["dimui/lib/messaging/messages", "dimui/components/atoms/button"],
-  function (messages, button) {
+  [
+    "dimui/lib/messaging/messages",
+    "dimui/components/atoms/button",
+    "dimui/components/atoms/file-transfer-progress",
+  ],
+  function (messages, button, progress) {
     const { define, css } = Dim;
     const { tickMarks, formatTime, normalizeMessage } = messages;
     const { Button } = button;
+    const { FileTransferProgress } = progress;
 
     const styles = css`
       :host {
@@ -52,37 +57,13 @@ BP.module(
         font-size: 0.7rem;
         opacity: 0.85;
       }
-
-      .file-name {
-        font-weight: 600;
-        margin-bottom: 0.25rem;
-      }
-
-      .progress {
-        height: 6px;
-        border-radius: 999px;
-        background: rgba(15, 23, 42, 0.2);
-        overflow: hidden;
-        margin: 0.35rem 0;
-      }
-
-      .progress > span {
-        display: block;
-        height: 100%;
-        background: currentColor;
-        opacity: 0.7;
-      }
-
-      .file-actions {
-        margin-top: 0.35rem;
-      }
     `;
 
     const MessageBubble = define({
       tag: "dimui-message-bubble",
       component: (props, { html: tpl, useStyle: style, useScope: scope }) => {
         style(styles);
-        scope({ Button });
+        scope({ Button, FileTransferProgress });
 
         const raw =
           props && Object.prototype.hasOwnProperty.call(props, "message")
@@ -92,19 +73,16 @@ BP.module(
         if (!msg) return tpl``;
 
         const onCancelFile =
-          typeof props.onCancelFile === "function"
-            ? props.onCancelFile
-            : () => {};
+          typeof props.onCancelFile === "function" ? props.onCancelFile : null;
+        const onDownloadFile =
+          typeof props.onDownloadFile === "function"
+            ? props.onDownloadFile
+            : null;
 
         const isOut = msg.direction === "out";
         const ticks = isOut ? tickMarks(msg.status) : "";
         const time = formatTime(msg.createdAt);
         const att = msg.attachment;
-        const inProgress =
-          att &&
-          (att.phase === "encrypting" ||
-            att.phase === "sending" ||
-            att.phase === "receiving");
 
         return tpl`
           <div class="row ${msg.direction}">
@@ -112,27 +90,26 @@ BP.module(
               ${
                 msg.kind === "file"
                   ? tpl`
-                      <div class="file-name">${att.name}</div>
-                      <div>${att.phase || "file"} · ${att.size || 0} bytes</div>
-                      ${
-                        inProgress
-                          ? tpl`
-                              <div class="progress" aria-hidden="true">
-                                <span style="width: ${att.progress || 0}%"></span>
-                              </div>
-                              <div class="file-actions">
-                                <dimui-button
-                                  .props="${{
-                                    label: "Cancel",
-                                    variant: "outlined",
-                                    size: "sm",
-                                    onClick: () => onCancelFile(msg.id),
-                                  }}"
-                                />
-                              </div>
-                            `
-                          : null
-                      }
+                      <dimui-file-transfer-progress
+                        .props="${{
+                          name: att.name,
+                          mime: att.mime,
+                          phase: att.phase,
+                          bytesDone: att.bytesDone != null ? att.bytesDone : 0,
+                          bytesTotal: att.size || 0,
+                          progress: att.progress || 0,
+                          speedBps: att.speedBps || 0,
+                          etaSecs: att.etaSecs != null ? att.etaSecs : null,
+                          url: att.url || null,
+                          direction: msg.direction,
+                          onCancel: onCancelFile
+                            ? () => onCancelFile(msg.id)
+                            : null,
+                          onDownload: onDownloadFile
+                            ? () => onDownloadFile(msg.id)
+                            : null,
+                        }}"
+                      />
                     `
                   : msg.body
               }

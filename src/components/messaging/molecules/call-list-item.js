@@ -14,6 +14,9 @@ BP.module(
 
       :host {
         display: block;
+        height: auto;
+        min-height: 0;
+        width: 100%;
       }
 
       button.row {

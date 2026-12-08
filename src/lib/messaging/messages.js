@@ -29,7 +29,18 @@ BP.module("dimui/lib/messaging/messages", [], function () {
         size: Number(att.size) || 0,
         phase: String(att.phase || "complete"),
         progress: Math.max(0, Math.min(100, Number(att.progress) || 0)),
+        bytesDone:
+          att.bytesDone != null
+            ? Number(att.bytesDone) || 0
+            : Number(att.progress)
+              ? Math.round(
+                  ((Number(att.progress) || 0) / 100) * (Number(att.size) || 0),
+                )
+              : 0,
+        speedBps: Number(att.speedBps) || 0,
+        etaSecs: att.etaSecs != null ? Number(att.etaSecs) : null,
       };
+      if (att.url) msg.attachment.url = String(att.url);
     }
     return msg;
   }
@@ -67,6 +78,7 @@ BP.module("dimui/lib/messaging/messages", [], function () {
         size,
         phase: "encrypting",
         progress: 0,
+        bytesDone: 0,
       },
     });
   }
@@ -141,6 +153,13 @@ BP.module("dimui/lib/messaging/messages", [], function () {
   function updateAttachmentPhase(msg, phase, progress) {
     const next = normalizeMessage(msg);
     if (!next || next.kind !== "file") return next;
+    const bytesDone =
+      progress == null
+        ? next.attachment.bytesDone
+        : Math.round(
+            ((Math.max(0, Math.min(100, Number(progress))) || 0) / 100) *
+              (next.attachment.size || 0),
+          );
     next.attachment = {
       ...next.attachment,
       phase: String(phase || next.attachment.phase),
@@ -148,9 +167,17 @@ BP.module("dimui/lib/messaging/messages", [], function () {
         progress == null
           ? next.attachment.progress
           : Math.max(0, Math.min(100, Number(progress))),
+      bytesDone: bytesDone,
     };
+    if (msg && msg.attachment && msg.attachment.bytesDone != null && progress == null) {
+      next.attachment.bytesDone = Number(msg.attachment.bytesDone) || 0;
+    }
+    if (msg && msg.attachment && msg.attachment.url) {
+      next.attachment.url = msg.attachment.url;
+    }
     if (phase === "complete") {
       next.attachment.progress = 100;
+      next.attachment.bytesDone = next.attachment.size;
       next.status = "delivered";
     }
     if (phase === "cancelled" || phase === "failed") {

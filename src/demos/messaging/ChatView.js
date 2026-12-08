@@ -29,6 +29,28 @@ BP.module(
 
   function toKitMessage(msg) {
     const direction = msg.type === "sent" ? "out" : "in";
+    if (msg.kind === "file" || (msg.attachment && typeof msg.attachment === "object")) {
+      const att = msg.attachment || {};
+      return normalizeMessage({
+        id: msg.id || "file-" + String(att.name || "bin"),
+        direction,
+        kind: "file",
+        body: att.name || msg.message || "file.bin",
+        status: direction === "out" ? "sent" : "delivered",
+        createdAt: msg.createdAt || new Date().toISOString(),
+        attachment: {
+          name: att.name || "file.bin",
+          mime: att.mime || "application/octet-stream",
+          size: Number(att.size) || 0,
+          phase: att.phase || "complete",
+          progress: Number(att.progress) || 0,
+          bytesDone: Number(att.bytesDone) || 0,
+          speedBps: Number(att.speedBps) || 0,
+          etaSecs: att.etaSecs != null ? Number(att.etaSecs) : null,
+          url: att.url || null,
+        },
+      });
+    }
     return normalizeMessage({
       id: msg.id || msg.timestamp + "-" + String(msg.message || "").slice(0, 12),
       direction,

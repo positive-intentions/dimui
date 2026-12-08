@@ -5,6 +5,7 @@
   var shadowText = DimTest.shadowText;
 
   test("message-bubble text and file", async function () {
+    await BP.require("dimui/components/atoms/file-transfer-progress");
     await BP.require("dimui/components/messaging/molecules/message-bubble");
     var textEl = await mount("dimui-message-bubble", {
       message: {
@@ -33,6 +34,7 @@
           size: 10,
           phase: "sending",
           progress: 40,
+          bytesDone: 4,
         },
       },
       onCancelFile: function () {
@@ -40,9 +42,69 @@
       },
     });
     expect(shadowText(fileEl)).toContain("a.bin");
-    var btn = fileEl.shadowRoot.querySelector("dimui-button");
+    expect(shadowText(fileEl)).toContain("40%");
+    var progress = fileEl.shadowRoot.querySelector(
+      "dimui-file-transfer-progress",
+    );
+    expect(Boolean(progress)).toBe(true);
+    var btn = progress.shadowRoot.querySelector("dimui-button");
     btn.shadowRoot.querySelector("button").click();
     expect(cancelled).toBe(true);
+
+    var downloaded = false;
+    var doneEl = await mount("dimui-message-bubble", {
+      message: {
+        id: "3",
+        direction: "in",
+        kind: "file",
+        body: "b.bin",
+        status: "delivered",
+        createdAt: new Date().toISOString(),
+        attachment: {
+          name: "b.bin",
+          mime: "application/octet-stream",
+          size: 8,
+          phase: "complete",
+          progress: 100,
+          bytesDone: 8,
+          url: "blob:done",
+        },
+      },
+      onDownloadFile: function () {
+        downloaded = true;
+      },
+    });
+    var doneProgress = doneEl.shadowRoot.querySelector(
+      "dimui-file-transfer-progress",
+    );
+    var dl = doneProgress.shadowRoot.querySelector("dimui-button");
+    dl.shadowRoot.querySelector("button").click();
+    expect(downloaded).toBe(true);
+
+    var noCancelEl = await mount("dimui-message-bubble", {
+      message: {
+        id: "4",
+        direction: "out",
+        kind: "file",
+        body: "nocancel.bin",
+        status: "sent",
+        createdAt: new Date().toISOString(),
+        attachment: {
+          name: "nocancel.bin",
+          mime: "application/octet-stream",
+          size: 10,
+          phase: "sending",
+          progress: 20,
+          bytesDone: 2,
+        },
+      },
+    });
+    var noCancelProgress = noCancelEl.shadowRoot.querySelector(
+      "dimui-file-transfer-progress",
+    );
+    expect(noCancelProgress.shadowRoot.querySelector("dimui-button")).toBe(
+      null,
+    );
 
     var empty = await mount("dimui-message-bubble", { message: null });
     expect(shadowText(empty)).toBe("");

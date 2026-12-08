@@ -80,12 +80,39 @@ BP.module(
     function toThreadMessages(raw) {
       if (!Array.isArray(raw)) return [];
       return raw.map(function (m, i) {
+        const direction =
+          m.type === "sent" || m.direction === "out" ? "out" : "in";
+        const isFile =
+          m.kind === "file" ||
+          (m.attachment && typeof m.attachment === "object");
+        if (isFile) {
+          const att = m.attachment || {};
+          return {
+            id: m.id || "m-" + i,
+            direction: direction,
+            kind: "file",
+            body: att.name || m.message || m.body || "file.bin",
+            status: direction === "out" ? "sent" : "delivered",
+            createdAt: m.createdAt || new Date().toISOString(),
+            attachment: {
+              name: att.name || "file.bin",
+              mime: att.mime || "application/octet-stream",
+              size: Number(att.size) || 0,
+              phase: att.phase || "complete",
+              progress: Number(att.progress) || 0,
+              bytesDone: Number(att.bytesDone) || 0,
+              speedBps: Number(att.speedBps) || 0,
+              etaSecs: att.etaSecs != null ? Number(att.etaSecs) : null,
+              url: att.url || null,
+            },
+          };
+        }
         return {
           id: m.id || "m-" + i,
-          direction: m.type === "sent" || m.direction === "out" ? "out" : "in",
+          direction: direction,
           kind: "text",
           body: m.message || m.body || "",
-          status: m.type === "sent" || m.direction === "out" ? "read" : "delivered",
+          status: direction === "out" ? "read" : "delivered",
           createdAt: m.createdAt || new Date().toISOString(),
         };
       });

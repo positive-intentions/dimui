@@ -3,6 +3,7 @@ BP.module(
   [
     "dimui/stories/welcome",
     "dimui/stories/atoms/button",
+    "dimui/stories/atoms/file-transfer-progress",
     "dimui/stories/atoms/text-field",
     "dimui/stories/atoms/text-area",
     "dimui/stories/atoms/avatar",
@@ -24,6 +25,7 @@ BP.module(
     "dimui/stories/organisms/notes-shell",
     "dimui/stories/notes",
     "dimui/stories/messaging",
+    "dimui/stories/messaging/file-transfer",
     "dimui/stories/messaging/chat-list-item",
     "dimui/stories/messaging/chat-list",
     "dimui/stories/messaging/contact-list-item",
@@ -38,6 +40,7 @@ BP.module(
   function (
     welcomeStory,
     buttonStories,
+    fileTransferProgressStories,
     textFieldStories,
     textAreaStories,
     avatarStories,
@@ -59,6 +62,7 @@ BP.module(
     notesShellStories,
     notesStory,
     messagingStory,
+    fileTransferMessagingStories,
     chatListItemStories,
     chatListStories,
     contactListItemStories,
@@ -73,6 +77,7 @@ BP.module(
   const modules = [
     welcomeStory,
     buttonStories,
+    fileTransferProgressStories,
     textFieldStories,
     textAreaStories,
     avatarStories,
@@ -94,6 +99,7 @@ BP.module(
     notesShellStories,
     notesStory,
     messagingStory,
+    fileTransferMessagingStories,
     chatListItemStories,
     chatListStories,
     contactListItemStories,
